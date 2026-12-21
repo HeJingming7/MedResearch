@@ -1,0 +1,43 @@
+name: medresearch
+x-runtime: &runtime
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET_KEY: "${JWT_SECRET_KEY:?Set JWT_SECRET_KEY locally}"
+  WORKSPACE_BASE_PATH: /workspaces
+  HARNESS_RESEARCH_TOOL_CALLING: "${HARNESS_RESEARCH_TOOL_CALLING:-0}"
+  HARNESS_RESEARCH_MCP: "${HARNESS_RESEARCH_MCP:-0}"
+  HARNESS_MEDICAL_RECOVERY: "${HARNESS_MEDICAL_RECOVERY:-0}"
+  HARNESS_MEDICAL_CALL_CONTROLS: "${HARNESS_MEDICAL_CALL_CONTROLS:-0}"
+services:
+  redis:
+    image: redis:7.2-alpine
+    networks: [state]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: {context: ., target: api}
+    environment: *runtime
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [state, default]
+    volumes: [workspaces:/workspaces]
+    depends_on:
+      redis: {condition: service_healthy}
+  worker:
+    build: {context: ., target: worker}
+    environment:
+      <<: *runtime
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+    networks: [state, default]
+    volumes: [workspaces:/workspaces]
+    depends_on:
+      redis: {condition: service_healthy}
+networks:
+  state: {internal: true}
+volumes:
+  redis_data: {}
+  workspaces: {}

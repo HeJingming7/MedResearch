@@ -1,0 +1,10 @@
+# Medical PubMed stdio is bound by the trusted worker.
+mcp_servers: []
+
+connection:
+  # Seconds to wait for a server to start / respond before failing
+  connect_timeout_seconds: 10.0
+  # Maximum number of reconnect attempts on connection loss
+  max_reconnect_attempts: 3
+  # Backoff multiplier between reconnect attempts
+  reconnect_backoff_seconds: 2.0

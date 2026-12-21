@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!pyproject.toml
+!poetry.lock
+!README.md
+!LICENSE
+!src/
+!src/harness/
+!src/harness/**/
+!src/harness/**/*.py
+!configs/
+!configs/models.yaml
+!configs/mcp_servers.yaml
+**/__pycache__/
+**/.env*
+**/secrets/
